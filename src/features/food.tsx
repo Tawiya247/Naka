@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight, Clock3, MapPin, Minus, Plus, Star, UtensilsCrossed } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useDemoApp } from "@/app/store";
-import { DemoNotice, PageHeader, PaymentSelector } from "@/components/ui";
+import { DemoNotice, PageHeader, PaymentSelector, TopTabHeader } from "@/components/ui";
 import { formatMoney, restaurants } from "@/data/demo";
 import type { FoodItem, Order, PaymentMethod, Restaurant } from "@/models/types";
 
@@ -70,15 +70,11 @@ export function Food() {
 
   return (
     <div className="page-pad top-page food-page">
-      <div className="title-row">
-        <div>
-          <span className="eyebrow">NAKA FOOD</span>
-          <h1>Restaurants</h1>
-        </div>
-      </div>
-      <p className="lead food-sub">
-        Commandez un repas à Lomé, livré par des coursiers en mobilité décarbonée.
-      </p>
+      <TopTabHeader
+        eyebrow="NAKA FOOD"
+        title="Restaurants"
+        subtitle="Commandez un repas à Lomé, livré par des coursiers en mobilité décarbonée."
+      />
       <div className="filter-tabs">
         {cuisines.map((cuisine) => (
           <button

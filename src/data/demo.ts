@@ -1,7 +1,7 @@
-import motoImg from "@/assets/vehicles/moto.png";
-import tricycleImg from "@/assets/vehicles/tricycle.png";
-import voitureEcoImg from "@/assets/vehicles/voiture-eco.png";
-import voitureConfortImg from "@/assets/vehicles/voiture-confort.png";
+import motoImg from "@/assets/vehicles/moto.webp";
+import tricycleImg from "@/assets/vehicles/tricycle.webp";
+import voitureEcoImg from "@/assets/vehicles/voiture-eco.webp";
+import voitureConfortImg from "@/assets/vehicles/voiture-confort.webp";
 import type {
   AppState,
   Depot,

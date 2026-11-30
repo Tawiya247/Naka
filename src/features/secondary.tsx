@@ -33,12 +33,15 @@ import {
 import { useNavigate, useParams } from "react-router";
 import { useDemoApp } from "@/app/store";
 import {
+  ConfirmSheet,
   DemoNotice,
   EmptyState,
+  InfoSheet,
   MenuRow,
   NakaMark,
   PageHeader,
   StatusBadge,
+  TopTabHeader,
   UserAvatar,
 } from "@/components/ui";
 import {
@@ -86,15 +89,19 @@ export function Activity() {
 
   return (
     <div className="page-pad top-page">
-      <div className="title-row">
-        <div>
-          <span className="eyebrow">VOTRE HISTORIQUE</span>
-          <h1>Activité</h1>
-        </div>
-        <button className="icon-button" onClick={() => navigate("/home")}>
-          <Package size={21} />
-        </button>
-      </div>
+      <TopTabHeader
+        eyebrow="VOTRE HISTORIQUE"
+        title="Activité"
+        action={
+          <button
+            className="icon-button"
+            onClick={() => navigate("/home")}
+            aria-label="Nouvelle commande"
+          >
+            <Package size={21} />
+          </button>
+        }
+      />
       {!loading && orders.length > 0 && (
         <p className="activity-count">
           {orders.length} commande{orders.length > 1 ? "s" : ""}
@@ -322,11 +329,11 @@ export function Impact() {
 
   return (
     <div className="page-pad top-page impact-page">
-      <span className="eyebrow">DONNÉES DE DÉMONSTRATION</span>
-      <h1>Votre impact NAKA</h1>
-      <p className="lead">
-        Une lecture simple de l’impact potentiel de vos déplacements électriques.
-      </p>
+      <TopTabHeader
+        eyebrow="DONNÉES DE DÉMONSTRATION"
+        title="Votre impact NAKA"
+        subtitle="Une lecture simple de l’impact potentiel de vos déplacements électriques."
+      />
       <div className="impact-hero">
         <span className="impact-float f1" aria-hidden>
           <Leaf size={16} />
@@ -513,7 +520,7 @@ export function EditProfile() {
   }
   return (
     <div>
-      <PageHeader title="Modifier le profil" />
+      <PageHeader title="Modifier le profil" subtitle="Compte de démonstration" />
       <form className="page-pad delivery-form" onSubmit={submit}>
         <label className="form-field">
           <span>Nom complet</span>
@@ -533,15 +540,14 @@ export function EditProfile() {
 export function SettingsPage() {
   const { state, dispatch } = useDemoApp();
   const navigate = useNavigate();
+  const [confirmReset, setConfirmReset] = useState(false);
+
   function reset() {
-    if (window.confirm("Réinitialiser toutes les données locales de cette démonstration ?")) {
-      dispatch({ type: "reset" });
-      navigate("/home");
-    }
+    setConfirmReset(true);
   }
   return (
     <div>
-      <PageHeader title="Paramètres" />
+      <PageHeader title="Paramètres" subtitle="Préférences & démonstration" />
       <div className="page-pad settings-page">
         <h2>Préférences</h2>
         <ToggleRow
@@ -573,6 +579,19 @@ export function SettingsPage() {
         </button>
         <DemoNotice>Aucun compte distant n’existe dans cette version.</DemoNotice>
       </div>
+      <ConfirmSheet
+        open={confirmReset}
+        title="Réinitialiser la démonstration ?"
+        message="Toutes vos commandes, messages et préférences locales seront remis à zéro."
+        confirmLabel="Réinitialiser"
+        danger
+        onConfirm={() => {
+          setConfirmReset(false);
+          dispatch({ type: "reset" });
+          navigate("/home");
+        }}
+        onCancel={() => setConfirmReset(false)}
+      />
     </div>
   );
 }
@@ -602,7 +621,7 @@ function ToggleRow({
 export function Privacy() {
   return (
     <div>
-      <PageHeader title="Confidentialité" />
+      <PageHeader title="Confidentialité" subtitle="Données locales & sécurité" />
       <div className="page-pad legal-page">
         <div className="privacy-banner">
           <ShieldCheck />
@@ -666,7 +685,7 @@ export function Help() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <div>
-      <PageHeader title="Centre d’aide" />
+      <PageHeader title="Centre d’aide" subtitle="Support & questions fréquentes" />
       <div className="page-pad help-page">
         <h1>Comment pouvons-nous vous aider ?</h1>
         <div className="contact-grid">
@@ -708,9 +727,10 @@ export function Help() {
 
 export function About() {
   const navigate = useNavigate();
+  const [infoModal, setInfoModal] = useState<{ title: string; message: string } | null>(null);
   return (
     <div>
-      <PageHeader title="À propos" />
+      <PageHeader title="À propos" subtitle="NAKA Technologies" />
       <div className="about-page page-pad">
         <NakaMark size={72} />
         <h1>NAKA Client</h1>
@@ -732,16 +752,33 @@ export function About() {
           icon={Globe2}
           label="Site web"
           detail="Lien de démonstration"
-          onClick={() => window.alert("Le site officiel n’est pas relié dans ce prototype.")}
+          onClick={() =>
+            setInfoModal({
+              title: "Site web NAKA",
+              message: "Le site officiel n’est pas relié dans ce prototype interactif.",
+            })
+          }
         />
         <MenuRow
           icon={Info}
           label="Conditions générales"
           detail="Contenu à valider"
-          onClick={() => window.alert("Les conditions finales devront être fournies par NAKA.")}
+          onClick={() =>
+            setInfoModal({
+              title: "Conditions générales",
+              message: "Les conditions finales devront être fournies par NAKA.",
+            })
+          }
         />
         <small>© 2026 NAKA Technologies · Prototype de démonstration</small>
       </div>
+      <InfoSheet
+        open={infoModal !== null}
+        eyebrow="PROTOTYPE"
+        title={infoModal?.title ?? ""}
+        message={infoModal?.message ?? ""}
+        onClose={() => setInfoModal(null)}
+      />
     </div>
   );
 }

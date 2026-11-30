@@ -24,7 +24,7 @@ import {
 import { useNavigate, useParams } from "react-router";
 import { useDemoApp } from "@/app/store";
 import type { NakaMapProps } from "@/components/map";
-import { DemoNotice, EmptyState, MenuRow, PageHeader, UserAvatar } from "@/components/ui";
+import { ConfirmSheet, DemoNotice, EmptyState, MenuRow, PageHeader, UserAvatar } from "@/components/ui";
 import {
   addressCoords,
   deliveryFee,
@@ -384,6 +384,7 @@ export function DepotsPage() {
 
   const limit = depotLimit[ent.plan];
   const atLimit = ent.depots.length >= limit;
+  const [depotToDelete, setDepotToDelete] = useState<Depot | null>(null);
   const markers = [
     ...ent.depots.map((depot) => ({
       point: depot.point,
@@ -516,11 +517,7 @@ export function DepotsPage() {
                   <button
                     className="icon-button ent-delete"
                     aria-label={`Supprimer ${depot.name}`}
-                    onClick={() => {
-                      if (window.confirm(`Supprimer le dépôt « ${depot.name} » ?`)) {
-                        dispatch({ type: "removeDepot", payload: depot.id });
-                      }
-                    }}
+                    onClick={() => setDepotToDelete(depot)}
                   >
                     <Trash2 size={17} />
                   </button>
@@ -540,6 +537,20 @@ export function DepotsPage() {
         )}
         <DemoNotice>Positionnement simulé sur la carte de démonstration.</DemoNotice>
       </div>
+      <ConfirmSheet
+        open={depotToDelete !== null}
+        title="Supprimer ce dépôt ?"
+        message={`Le point de dépôt « ${depotToDelete?.name ?? ""} » ne sera plus disponible pour vos prochaines livraisons.`}
+        confirmLabel="Supprimer"
+        danger
+        onConfirm={() => {
+          if (depotToDelete) {
+            dispatch({ type: "removeDepot", payload: depotToDelete.id });
+          }
+          setDepotToDelete(null);
+        }}
+        onCancel={() => setDepotToDelete(null)}
+      />
     </div>
   );
 }
@@ -674,7 +685,10 @@ export function NewDeliveryPage() {
   if (ent.depots.length === 0) {
     return (
       <div>
-        <PageHeader title="Planifier une livraison" />
+        <PageHeader
+          title="Planifier une livraison"
+          subtitle="Dispatch automatique vers les pilotes"
+        />
         <div className="page-pad">
           <EmptyState
             icon={Store}
@@ -891,6 +905,7 @@ export function DeliveryDetailPage() {
   const [dispatching, setDispatching] = useState(false);
   const [dispatchError, setDispatchError] = useState("");
   const [proofOpen, setProofOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<"fail" | "cancel" | null>(null);
 
   if (!delivery) {
     return (
@@ -974,18 +989,11 @@ export function DeliveryDetailPage() {
   }
 
   function failDelivery() {
-    if (!window.confirm("Signaler cette livraison en échec ?")) return;
-    setStatus(
-      "failed",
-      "Livraison en échec",
-      "Incident signalé par l’entreprise",
-      "Je suis bloqué, je contacte le support NAKA.",
-    );
+    setConfirmAction("fail");
   }
 
   function cancelDelivery() {
-    if (!window.confirm("Annuler cette livraison ?")) return;
-    setStatus("cancelled", "Livraison annulée", "À la demande de l’entreprise");
+    setConfirmAction("cancel");
   }
 
   const markers =
@@ -1177,6 +1185,36 @@ export function DeliveryDetailPage() {
           }}
         />
       )}
+
+      <ConfirmSheet
+        open={confirmAction !== null}
+        title={
+          confirmAction === "fail"
+            ? "Signaler cette livraison en échec ?"
+            : "Annuler cette livraison ?"
+        }
+        message={
+          confirmAction === "fail"
+            ? "Un incident sera enregistré dans le suivi et le support NAKA pourra intervenir."
+            : "Cette livraison planifiée sera annulée immédiatement."
+        }
+        confirmLabel={confirmAction === "fail" ? "Signaler en échec" : "Annuler la livraison"}
+        danger
+        onConfirm={() => {
+          if (confirmAction === "fail") {
+            setStatus(
+              "failed",
+              "Livraison en échec",
+              "Incident signalé par l’entreprise",
+              "Je suis bloqué, je contacte le support NAKA.",
+            );
+          } else if (confirmAction === "cancel") {
+            setStatus("cancelled", "Livraison annulée", "À la demande de l’entreprise");
+          }
+          setConfirmAction(null);
+        }}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 }

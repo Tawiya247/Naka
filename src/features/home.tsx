@@ -18,6 +18,7 @@ import { useDemoApp } from "@/app/store";
 import { ecoTips, foodCardImage, formatMoney, planLabels, vehicles } from "@/data/demo";
 import {
   DemoNotice,
+  InfoSheet,
   NakaMark,
   SectionTitle,
   Segmented,
@@ -31,6 +32,7 @@ export function Home() {
   const { state, dispatch } = useDemoApp();
   const [loading, setLoading] = useState(true);
   const [sheetVehicle, setSheetVehicle] = useState<Vehicle | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
   const ride = state.serviceMode === "ride";
 
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -102,7 +104,7 @@ export function Home() {
           <button
             className="home-bell"
             aria-label="Notifications"
-            onClick={() => window.alert("Vous n’avez aucune nouvelle notification.")}
+            onClick={() => setNotifOpen(true)}
           >
             <Bell size={20} />
           </button>
@@ -304,6 +306,14 @@ export function Home() {
           </div>
         </div>
       )}
+
+      <InfoSheet
+        open={notifOpen}
+        eyebrow="NOTIFICATIONS"
+        title="Tout est à jour"
+        message="Vous n’avez aucune nouvelle notification pour le moment."
+        onClose={() => setNotifOpen(false)}
+      />
     </div>
   );
 }

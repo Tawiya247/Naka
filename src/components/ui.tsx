@@ -9,7 +9,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate, useRouteError } from "react-router";
 import { formatMoney } from "@/data/demo";
 import type { OrderStatus, PaymentMethod, Vehicle } from "@/models/types";
@@ -82,10 +82,12 @@ export function PageHeader({
   title,
   subtitle,
   backTo,
+  right,
 }: {
   title: string;
   subtitle?: string;
   backTo?: string;
+  right?: ReactNode;
 }) {
   const navigate = useNavigate();
   return (
@@ -97,20 +99,57 @@ export function PageHeader({
       >
         <ArrowLeft size={22} />
       </button>
-      <div>
+      <div className="page-header-copy">
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
-      <span className="header-spacer" />
+      {right ? <div className="page-header-right">{right}</div> : <span className="header-spacer" />}
     </header>
   );
 }
 
-export function SectionTitle({ title, action }: { title: string; action?: string }) {
+export function TopTabHeader({
+  eyebrow,
+  title,
+  subtitle,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="top-tab-header">
+      <div className="title-row">
+        <div>
+          <span className="eyebrow">{eyebrow}</span>
+          <h1>{title}</h1>
+        </div>
+        {action}
+      </div>
+      {subtitle && <p className="lead top-tab-sub">{subtitle}</p>}
+    </header>
+  );
+}
+
+export function SectionTitle({
+  title,
+  action,
+  onAction,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+}) {
   return (
     <div className="section-title">
       <h2>{title}</h2>
-      {action && <button>{action}</button>}
+      {action && (
+        <button type="button" onClick={onAction}>
+          {action}
+        </button>
+      )}
     </div>
   );
 }
@@ -305,6 +344,95 @@ export function EmptyState({
       </span>
       <h3>{title}</h3>
       <p>{text}</p>
+    </div>
+  );
+}
+
+export function ConfirmSheet({
+  open,
+  title,
+  message,
+  confirmLabel = "Confirmer",
+  cancelLabel = "Annuler",
+  danger = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div className="modal-backdrop" onClick={onCancel}>
+      <div
+        className="bottom-sheet glass confirm-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="sheet-handle" />
+        <span className={danger ? "eyebrow warning" : "eyebrow"}>CONFIRMATION</span>
+        <h2>{title}</h2>
+        <p>{message}</p>
+        <div className="confirm-sheet-actions">
+          <button type="button" className="secondary-button full" onClick={onCancel}>
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            className={danger ? "cancel-button full" : "primary-button full"}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function InfoSheet({
+  open,
+  eyebrow = "INFORMATION",
+  title,
+  message,
+  closeLabel = "Compris",
+  onClose,
+}: {
+  open: boolean;
+  eyebrow?: string;
+  title: string;
+  message: string;
+  closeLabel?: string;
+  onClose: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div
+        className="bottom-sheet glass confirm-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="sheet-handle" />
+        <span className="eyebrow">{eyebrow}</span>
+        <h2>{title}</h2>
+        <p>{message}</p>
+        <div className="confirm-sheet-actions">
+          <button type="button" className="primary-button full" onClick={onClose}>
+            {closeLabel}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
