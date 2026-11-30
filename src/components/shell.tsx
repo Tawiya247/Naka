@@ -21,13 +21,9 @@ export function MobileFrame({ children }: { children: React.ReactNode }) {
 export function AppShell() {
   const location = useLocation();
   const { state } = useDemoApp();
-  const showNav = [
-    "/home",
-    "/food",
-    "/activity",
-    "/impact",
-    "/profile",
-  ].includes(location.pathname);
+  const showNav = ["/home", "/food", "/activity", "/impact", "/profile"].includes(
+    location.pathname,
+  );
   return (
     <MobileFrame>
       <main className={showNav ? "screen with-nav" : "screen"}>

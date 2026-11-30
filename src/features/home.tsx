@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bell,
   BriefcaseBusiness,
+  Building2,
   ChevronRight,
   Coins,
   Home as HomeIcon,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useDemoApp } from "@/app/store";
-import { ecoTips, foodCardImage, formatMoney, vehicles } from "@/data/demo";
+import { ecoTips, foodCardImage, formatMoney, planLabels, vehicles } from "@/data/demo";
 import {
   DemoNotice,
   NakaMark,
@@ -253,6 +254,29 @@ export function Home() {
                 </button>
               </>
             )}
+
+            <button className="points-card glass" onClick={() => navigate("/enterprise")}>
+              <span className="points-icon enterprise">
+                <Building2 size={21} />
+              </span>
+              <span className="points-copy">
+                <strong>Espace Entreprise</strong>
+                <small>
+                  {planLabels[state.enterprise.plan]} ·{" "}
+                  {
+                    state.enterprise.deliveries.filter(
+                      (delivery) =>
+                        delivery.status === "assigned" || delivery.status === "picked_up",
+                    ).length
+                  }{" "}
+                  livraison(s) en cours
+                </small>
+              </span>
+              <span className="points-hint">
+                Gérer
+                <ChevronRight size={17} />
+              </span>
+            </button>
             <DemoNotice />
           </>
         )}

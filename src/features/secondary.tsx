@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState, type CSSProperties } from "react";
 import {
   Bike,
   Bell,
+  Building2,
   Check,
   ChevronDown,
   CircleHelp,
@@ -45,6 +46,7 @@ import {
   initialState,
   orderKindLabels,
   pointsPerService,
+  planLabels,
   serviceThumbs,
   uid,
 } from "@/data/demo";
@@ -190,11 +192,7 @@ export function Activity() {
                 {order.rating && (
                   <div className="order-card-rating">
                     {Array.from({ length: 5 }, (_, i) => (
-                      <Star
-                        key={i}
-                        size={11}
-                        className={i < order.rating!.driver ? "on" : ""}
-                      />
+                      <Star key={i} size={11} className={i < order.rating!.driver ? "on" : ""} />
                     ))}
                   </div>
                 )}
@@ -268,9 +266,7 @@ export function OrderDetail() {
               <div>
                 <strong>Votre avis</strong>
                 <small>
-                  {order.rating.chips.length > 0
-                    ? order.rating.chips.join(" · ")
-                    : "Note globale"}
+                  {order.rating.chips.length > 0 ? order.rating.chips.join(" · ") : "Note globale"}
                   {order.rating.comment ? ` — « ${order.rating.comment} »` : ""}
                 </small>
               </div>
@@ -488,6 +484,12 @@ export function Profile() {
       <div className="profile-menu page-pad">
         <MenuRow icon={ClipboardList} label="Mes commandes" onClick={() => navigate("/activity")} />
         <MenuRow icon={WalletIcon} label="Mon portefeuille" onClick={() => navigate("/wallet")} />
+        <MenuRow
+          icon={Building2}
+          label="Espace Entreprise"
+          detail={`Programme Partenaire · ${planLabels[state.enterprise.plan]}`}
+          onClick={() => navigate("/enterprise")}
+        />
         <MenuRow icon={Settings} label="Paramètres" onClick={() => navigate("/settings")} />
         <MenuRow icon={Shield} label="Confidentialité" onClick={() => navigate("/privacy")} />
         <MenuRow icon={CircleHelp} label="Centre d’aide" onClick={() => navigate("/help")} />

@@ -74,6 +74,70 @@ export type Transaction = {
   date: string;
 };
 
+export type GeoPoint = { lat: number; lng: number };
+
+export type SubscriptionPlan = "free" | "pro" | "business";
+
+export type EnterpriseCompany = {
+  name: string;
+  sector: string;
+};
+
+export type Depot = {
+  id: string;
+  name: string;
+  address: string;
+  point: GeoPoint;
+  hours: string;
+  capacity: string;
+};
+
+export type DeliveryStatus =
+  | "planned"
+  | "assigned"
+  | "picked_up"
+  | "delivered"
+  | "failed"
+  | "cancelled";
+
+export type StatusEvent = {
+  id: string;
+  label: string;
+  detail?: string;
+  at: string;
+};
+
+export type ProofOfDelivery = {
+  method: "pin" | "photo" | "signature";
+  value?: string;
+  at: string;
+};
+
+export type ScheduledDelivery = {
+  id: string;
+  depotId: string;
+  recipientName: string;
+  recipientPhone: string;
+  destination: string;
+  destinationPoint?: GeoPoint;
+  contents: string;
+  departAt: string;
+  deliverBefore: string;
+  priority: "normal" | "express";
+  status: DeliveryStatus;
+  pilotName?: string;
+  tracking: StatusEvent[];
+  proof?: ProofOfDelivery;
+  amount: number;
+};
+
+export type EnterpriseAccount = {
+  plan: SubscriptionPlan;
+  company: EnterpriseCompany;
+  depots: Depot[];
+  deliveries: ScheduledDelivery[];
+};
+
 export type Profile = {
   name: string;
   phone: string;
@@ -90,4 +154,5 @@ export type AppState = {
   messages: Record<string, ChatMessage[]>;
   notifications: boolean;
   darkMode: boolean;
+  enterprise: EnterpriseAccount;
 };

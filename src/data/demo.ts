@@ -2,7 +2,17 @@ import motoImg from "@/assets/vehicles/moto.png";
 import tricycleImg from "@/assets/vehicles/tricycle.png";
 import voitureEcoImg from "@/assets/vehicles/voiture-eco.png";
 import voitureConfortImg from "@/assets/vehicles/voiture-confort.png";
-import type { AppState, OrderKind, OrderStatus, Restaurant, Vehicle } from "@/models/types";
+import type {
+  AppState,
+  Depot,
+  EnterpriseAccount,
+  OrderKind,
+  OrderStatus,
+  Restaurant,
+  ScheduledDelivery,
+  SubscriptionPlan,
+  Vehicle,
+} from "@/models/types";
 
 export const vehicles: Vehicle[] = [
   {
@@ -237,6 +247,223 @@ export const restaurants: Restaurant[] = [
   },
 ];
 
+export function formatMoney(value: number) {
+  return `${new Intl.NumberFormat("fr-FR").format(value)} FCFA`;
+}
+
+export function uid() {
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+  );
+}
+
+export const demoAddresses = [
+  "Quartier Administratif, Lomé",
+  "Tokoin, Lomé",
+  "Bè, Lomé",
+  "Agoè, Lomé",
+];
+
+export const addressCoords: Record<string, { lat: number; lng: number }> = {
+  "Quartier Administratif, Lomé": { lat: 6.1261, lng: 1.2163 },
+  "Tokoin, Lomé": { lat: 6.1702, lng: 1.256 },
+  "Bè, Lomé": { lat: 6.1427, lng: 1.2485 },
+  "Agoè, Lomé": { lat: 6.2484, lng: 1.2005 },
+  "Akpakpa, Lomé": { lat: 6.2137, lng: 1.2234 },
+  "Port de Lomé": { lat: 6.0998, lng: 1.2201 },
+};
+
+export const demoDepotAddresses = ["Akpakpa, Lomé", "Port de Lomé"];
+
+export const pilotNames = ["Koffi Adjevi", "Ama Koffi", "Yao Mensah", "Efua Agbeko"];
+
+export const planLabels: Record<SubscriptionPlan, string> = {
+  free: "Découverte",
+  pro: "Pro",
+  business: "Business",
+};
+
+export const planPrices: Record<SubscriptionPlan, number> = {
+  free: 0,
+  pro: 25000,
+  business: 60000,
+};
+
+export const planFeatures: Record<SubscriptionPlan, string[]> = {
+  free: ["1 point de dépôt", "5 livraisons / mois", "Chat de suivi"],
+  pro: ["3 points de dépôt", "50 livraisons / mois", "Priorité de dispatch", "Preuve de livraison"],
+  business: ["Dépôts illimités", "Livraisons illimitées", "SLA & reporting", "Support dédié"],
+};
+
+export const deliveryFee = 900;
+export const expressFee = 500;
+
+export const deliveryStatusLabels: Record<ScheduledDelivery["status"], string> = {
+  planned: "Planifiée",
+  assigned: "Pilote attribué",
+  picked_up: "Colis récupéré",
+  delivered: "Livrée",
+  failed: "Échec",
+  cancelled: "Annulée",
+};
+
+export const deliverySteps = [
+  "Livraison planifiée",
+  "Pilote attribué",
+  "Colis récupéré au dépôt",
+  "Livrée au destinataire",
+];
+
+export const enterpriseBotReplies = [
+  "Bien reçu. Je suis en route vers le point de dépôt.",
+  "Le colis est bien sécurisé, aucun souci pour la livraison.",
+  "Je vous confirme la bonne adresse du destinataire.",
+  "Livraison en cours, je vous tiens informé à chaque étape.",
+];
+
+export function deliveryStepIndex(status: ScheduledDelivery["status"]) {
+  if (status === "delivered") return 3;
+  if (status === "picked_up" || status === "failed") return 2;
+  if (status === "assigned") return 1;
+  return 0;
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+}
+
+export function trackingEvent(label: string, detail?: string) {
+  return {
+    id: uid(),
+    label,
+    detail,
+    at: nowTime(),
+  };
+}
+
+const seedDepots: Depot[] = [
+  {
+    id: "dep-akpakpa",
+    name: "Dépôt Akpakpa",
+    address: "Akpakpa, Lomé",
+    point: { lat: 6.2137, lng: 1.2234 },
+    hours: "06:00 – 20:00",
+    capacity: "30 colis",
+  },
+  {
+    id: "dep-port",
+    name: "Dépôt Port de Lomé",
+    address: "Port de Lomé",
+    point: { lat: 6.0998, lng: 1.2201 },
+    hours: "05:00 – 22:00",
+    capacity: "50 colis",
+  },
+];
+
+const seedDeliveries: ScheduledDelivery[] = [
+  {
+    id: "ENT-2042",
+    depotId: "dep-port",
+    recipientName: "Afi Mensah",
+    recipientPhone: "+228 90 12 34 56",
+    destination: "Agoè, Lomé",
+    destinationPoint: { lat: 6.2484, lng: 1.2005 },
+    contents: "Échantillons cosmétiques",
+    departAt: "Aujourd’hui · 11:00",
+    deliverBefore: "13:30",
+    priority: "express",
+    status: "picked_up",
+    pilotName: "Ama Koffi",
+    amount: deliveryFee + expressFee,
+    tracking: [
+      {
+        id: "t1",
+        label: "Livraison planifiée",
+        detail: "Créneau 11:00 – avant 13:30",
+        at: "10:36",
+      },
+      { id: "t2", label: "Pilote attribué", detail: "Ama Koffi · moto électrique", at: "10:41" },
+      { id: "t3", label: "Colis récupéré au dépôt", detail: "Dépôt Port de Lomé", at: "11:18" },
+    ],
+  },
+  {
+    id: "ENT-2041",
+    depotId: "dep-akpakpa",
+    recipientName: "Komi A.",
+    recipientPhone: "+228 91 22 33 44",
+    destination: "Bè, Lomé",
+    destinationPoint: { lat: 6.1427, lng: 1.2485 },
+    contents: "Plateau repas pour 4 personnes",
+    departAt: "Aujourd’hui · 14:00",
+    deliverBefore: "16:00",
+    priority: "normal",
+    status: "assigned",
+    pilotName: "Koffi Adjevi",
+    amount: deliveryFee,
+    tracking: [
+      {
+        id: "t1",
+        label: "Livraison planifiée",
+        detail: "Créneau 14:00 – avant 16:00",
+        at: "13:12",
+      },
+      { id: "t2", label: "Pilote attribué", detail: "Koffi Adjevi · tricycle", at: "13:15" },
+    ],
+  },
+  {
+    id: "ENT-2044",
+    depotId: "dep-akpakpa",
+    recipientName: "Essi B.",
+    recipientPhone: "+228 92 44 55 66",
+    destination: "Tokoin, Lomé",
+    destinationPoint: { lat: 6.1702, lng: 1.256 },
+    contents: "Commande pharmacie",
+    departAt: "Demain · 09:00",
+    deliverBefore: "11:00",
+    priority: "normal",
+    status: "planned",
+    amount: deliveryFee,
+    tracking: [
+      {
+        id: "t1",
+        label: "Livraison planifiée",
+        detail: "Créneau demain 09:00 – avant 11:00",
+        at: "Hier",
+      },
+    ],
+  },
+  {
+    id: "ENT-2036",
+    depotId: "dep-akpakpa",
+    recipientName: "Yao Mensah",
+    recipientPhone: "+228 93 66 77 88",
+    destination: "Quartier Administratif, Lomé",
+    destinationPoint: { lat: 6.1261, lng: 1.2163 },
+    contents: "Factures signées",
+    departAt: "Hier · 08:30",
+    deliverBefore: "10:30",
+    priority: "normal",
+    status: "delivered",
+    pilotName: "Efua Agbeko",
+    amount: deliveryFee,
+    proof: { method: "pin", at: "09:58" },
+    tracking: [
+      { id: "t1", label: "Livraison planifiée", detail: "Créneau 08:30 – avant 10:30", at: "Hier" },
+      { id: "t2", label: "Pilote attribué", detail: "Efua Agbeko · moto électrique", at: "Hier" },
+      { id: "t3", label: "Colis récupéré au dépôt", detail: "Dépôt Akpakpa", at: "Hier" },
+      { id: "t4", label: "Livrée au destinataire", detail: "Preuve : code PIN", at: "Hier" },
+    ],
+  },
+];
+
+const seedEnterprise: EnterpriseAccount = {
+  plan: "pro",
+  company: { name: "Chez Maman Restaurant", sector: "Restauration" },
+  depots: seedDepots,
+  deliveries: seedDeliveries,
+};
+
 export const initialState: AppState = {
   onboardingDone: false,
   serviceMode: "ride",
@@ -259,6 +486,14 @@ export const initialState: AppState = {
         text: "Parfait, je vous attends devant l’entrée principale.",
         sender: "user",
         time: "10:25",
+      },
+    ],
+    "ENT-2042": [
+      {
+        id: "em1",
+        text: "Colis récupéré au dépôt, je pars vers le destinataire.",
+        sender: "driver",
+        time: "11:18",
       },
     ],
   },
@@ -298,29 +533,5 @@ export const initialState: AppState = {
       payment: "cash",
     },
   ],
-};
-
-export function formatMoney(value: number) {
-  return `${new Intl.NumberFormat("fr-FR").format(value)} FCFA`;
-}
-
-export function uid() {
-  return (
-    globalThis.crypto?.randomUUID?.() ??
-    `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-  );
-}
-
-export const demoAddresses = [
-  "Quartier Administratif, Lomé",
-  "Tokoin, Lomé",
-  "Bè, Lomé",
-  "Agoè, Lomé",
-];
-
-export const addressCoords: Record<string, { lat: number; lng: number }> = {
-  "Quartier Administratif, Lomé": { lat: 6.1261, lng: 1.2163 },
-  "Tokoin, Lomé": { lat: 6.1702, lng: 1.256 },
-  "Bè, Lomé": { lat: 6.1427, lng: 1.2485 },
-  "Agoè, Lomé": { lat: 6.2484, lng: 1.2005 },
+  enterprise: seedEnterprise,
 };

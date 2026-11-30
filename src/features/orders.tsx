@@ -1,12 +1,4 @@
-import {
-  FormEvent,
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Bike,
@@ -599,9 +591,7 @@ export function Tracking() {
   const navigate = useNavigate();
   const { state, dispatch } = useDemoApp();
   const order =
-    state.orders.find((item) => item.id === orderId) ??
-    state.orders[0] ??
-    initialState.orders[0];
+    state.orders.find((item) => item.id === orderId) ?? state.orders[0] ?? initialState.orders[0];
   const [celebrate, setCelebrate] = useState(false);
   const steps = ["Commande confirmée", "Pilote attribué", "En route", "Arrivée"];
   const statusIndex =
@@ -650,12 +640,7 @@ export function Tracking() {
           <StatusBadge status={order.status} />
         </div>
         <div className="driver-card">
-          <Avatar
-            src={driverPhoto}
-            initials="KA"
-            className="driver-avatar"
-            alt="Koffi Adjevi"
-          />
+          <Avatar src={driverPhoto} initials="KA" className="driver-avatar" alt="Koffi Adjevi" />
           <div>
             <strong>Koffi Adjevi</strong>
             <small>
@@ -765,7 +750,9 @@ function TripReview({ order }: { order: Order }) {
         </div>
       ) : (
         <>
-          <h3>Comment s’est passé {order.service === "food" ? "votre commande" : "votre trajet"} ?</h3>
+          <h3>
+            Comment s’est passé {order.service === "food" ? "votre commande" : "votre trajet"} ?
+          </h3>
           <div className="star-picker" role="radiogroup" aria-label="Note du chauffeur">
             {[1, 2, 3, 4, 5].map((value) => (
               <button

@@ -14,6 +14,14 @@ import {
 } from "@/features/orders";
 import { Food, RestaurantDetail } from "@/features/food";
 import {
+  DeliveriesPage,
+  DeliveryDetailPage,
+  DepotsPage,
+  EnterpriseHub,
+  NewDeliveryPage,
+  SubscriptionPage,
+} from "@/features/enterprise";
+import {
   About,
   Activity,
   EditProfile,
@@ -47,6 +55,12 @@ export const router = createBrowserRouter([
       { path: "/activity/:orderId", Component: OrderDetail },
       { path: "/impact", Component: Impact },
       { path: "/wallet", Component: Wallet },
+      { path: "/enterprise", Component: EnterpriseHub },
+      { path: "/enterprise/subscription", Component: SubscriptionPage },
+      { path: "/enterprise/depots", Component: DepotsPage },
+      { path: "/enterprise/deliveries", Component: DeliveriesPage },
+      { path: "/enterprise/deliveries/new", Component: NewDeliveryPage },
+      { path: "/enterprise/deliveries/:id", Component: DeliveryDetailPage },
       { path: "/profile", Component: Profile },
       { path: "/profile/edit", Component: EditProfile },
       { path: "/settings", Component: SettingsPage },

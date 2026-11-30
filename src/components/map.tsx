@@ -6,7 +6,13 @@ export type MapPoint = { lat: number; lng: number };
 
 const LOME_CENTER: [number, number] = [6.1725, 1.2314];
 
-function pinIcon(kind: "start" | "end" | "driver") {
+export type MapMarker = {
+  point: MapPoint;
+  kind: "start" | "end" | "driver" | "depot";
+  label?: string;
+};
+
+function pinIcon(kind: MapMarker["kind"]) {
   return L.divIcon({
     className: "naka-divicon",
     html: `<div class="naka-pin ${kind}"></div>`,
@@ -20,8 +26,7 @@ function distanceMeters(a: [number, number], b: [number, number]) {
   const dLat = (b[0] - a[0]) * rad;
   const dLng = (b[1] - a[1]) * rad;
   const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) ** 2;
   return 6371000 * 2 * Math.asin(Math.sqrt(h));
 }
 
@@ -42,26 +47,33 @@ function interpolate(
 export interface NakaMapProps {
   pickup?: MapPoint | null;
   destination?: MapPoint | null;
+  markers?: MapMarker[];
   compact?: boolean;
   movingMarker?: boolean;
   onRouteInfo?: (distanceKm: number | null, durationMin: number | null) => void;
+  onPick?: (point: MapPoint) => void;
 }
 
 export function NakaMap({
   pickup,
   destination,
+  markers,
   compact = false,
   movingMarker = false,
   onRouteInfo,
+  onPick,
 }: NakaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const animRef = useRef(0);
+  const onPickRef = useRef(onPick);
+  onPickRef.current = onPick;
   const pickupLat = pickup?.lat;
   const pickupLng = pickup?.lng;
   const destLat = destination?.lat;
   const destLng = destination?.lng;
+  const markersKey = markers ? JSON.stringify(markers) : "";
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -76,10 +88,15 @@ export function NakaMap({
     }).addTo(map);
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
+    const onMapClick = (event: L.LeafletMouseEvent) => {
+      onPickRef.current?.({ lat: event.latlng.lat, lng: event.latlng.lng });
+    };
+    map.on("click", onMapClick);
     const timer = window.setTimeout(() => map.invalidateSize(), 80);
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(animRef.current);
+      map.off("click", onMapClick);
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
@@ -100,13 +117,26 @@ export function NakaMap({
 
     if (p1) L.marker([p1.lat, p1.lng], { icon: pinIcon("start") }).addTo(layer);
     if (p2) L.marker([p2.lat, p2.lng], { icon: pinIcon("end") }).addTo(layer);
+    for (const marker of markers ?? []) {
+      const leafletMarker = L.marker([marker.point.lat, marker.point.lng], {
+        icon: pinIcon(marker.kind),
+      }).addTo(layer);
+      if (marker.label) {
+        leafletMarker.bindTooltip(marker.label, {
+          permanent: marker.kind === "depot",
+          direction: "top",
+          className: "naka-tip",
+          offset: [0, -14],
+        });
+      }
+    }
 
     if (!p1 || !p2) {
-      const pts = [p1, p2].filter(Boolean) as MapPoint[];
+      const pts = [p1, p2, ...(markers ?? []).map((marker) => marker.point)].filter(
+        Boolean,
+      ) as MapPoint[];
       if (pts.length) {
-        map.fitBounds(
-          L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])).pad(0.3),
-        );
+        map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])).pad(0.3));
       } else {
         map.setView(LOME_CENTER, 12);
       }
@@ -172,7 +202,7 @@ export function NakaMap({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pickupLat, pickupLng, destLat, destLng, movingMarker]);
+  }, [pickupLat, pickupLng, destLat, destLng, movingMarker, markersKey]);
 
   return (
     <div

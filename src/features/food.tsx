@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import {
-  ArrowRight,
-  Clock3,
-  MapPin,
-  Minus,
-  Plus,
-  Star,
-  UtensilsCrossed,
-} from "lucide-react";
+import { ArrowRight, Clock3, MapPin, Minus, Plus, Star, UtensilsCrossed } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useDemoApp } from "@/app/store";
 import { DemoNotice, PageHeader, PaymentSelector } from "@/components/ui";
@@ -51,11 +43,7 @@ function RestaurantArt({ restaurant }: { restaurant: Restaurant }) {
 
 function MenuThumb({ item, tint }: { item: FoodItem; tint: string }) {
   return (
-    <span
-      className="menu-thumb"
-      style={{ "--tint": tint } as CSSProperties}
-      aria-hidden
-    >
+    <span className="menu-thumb" style={{ "--tint": tint } as CSSProperties} aria-hidden>
       <UtensilsCrossed size={15} />
       <DishPhoto src={item.image} alt="" />
     </span>
@@ -111,33 +99,33 @@ export function Food() {
       ) : (
         <div className="restaurant-list">
           {list.map((restaurant, index) => (
-          <button
-            key={restaurant.id}
-            className="restaurant-card glass"
-            style={
-              {
-                "--tint": restaurant.tint,
-                "--i": index,
-              } as CSSProperties
-            }
-            onClick={() => navigate(`/food/${restaurant.id}`)}
-          >
-            <RestaurantArt restaurant={restaurant} />
-            <span className="restaurant-copy">
-              <strong>{restaurant.name}</strong>
-              <small>{restaurant.cuisine}</small>
-              <span className="restaurant-meta">
-                <span>
-                  <Star size={13} /> {restaurant.rating}
+            <button
+              key={restaurant.id}
+              className="restaurant-card glass"
+              style={
+                {
+                  "--tint": restaurant.tint,
+                  "--i": index,
+                } as CSSProperties
+              }
+              onClick={() => navigate(`/food/${restaurant.id}`)}
+            >
+              <RestaurantArt restaurant={restaurant} />
+              <span className="restaurant-copy">
+                <strong>{restaurant.name}</strong>
+                <small>{restaurant.cuisine}</small>
+                <span className="restaurant-meta">
+                  <span>
+                    <Star size={13} /> {restaurant.rating}
+                  </span>
+                  <span>
+                    <Clock3 size={13} /> {restaurant.delay}
+                  </span>
+                  <span>{restaurant.priceRange}</span>
                 </span>
-                <span>
-                  <Clock3 size={13} /> {restaurant.delay}
-                </span>
-                <span>{restaurant.priceRange}</span>
               </span>
-            </span>
-            <ArrowRight size={19} />
-          </button>
+              <ArrowRight size={19} />
+            </button>
           ))}
         </div>
       )}
@@ -150,8 +138,7 @@ export function RestaurantDetail() {
   const { restaurantId } = useParams();
   const navigate = useNavigate();
   const { state, dispatch } = useDemoApp();
-  const restaurant =
-    restaurants.find((item) => item.id === restaurantId) ?? restaurants[0];
+  const restaurant = restaurants.find((item) => item.id === restaurantId) ?? restaurants[0];
   const [cart, setCart] = useState<Record<string, number>>({});
   const [payment, setPayment] = useState<PaymentMethod>("cash");
   const [loading, setLoading] = useState(true);
@@ -161,10 +148,7 @@ export function RestaurantDetail() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const total = restaurant.items.reduce(
-    (sum, item) => sum + item.price * (cart[item.id] ?? 0),
-    0,
-  );
+  const total = restaurant.items.reduce((sum, item) => sum + item.price * (cart[item.id] ?? 0), 0);
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
 
   function setQty(itemId: string, qty: number) {

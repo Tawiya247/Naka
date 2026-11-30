@@ -190,13 +190,7 @@ function VehicleArt({ vehicle, size }: { vehicle: Vehicle; size: number }) {
   );
 }
 
-export function VehicleArtCard({
-  vehicle,
-  onClick,
-}: {
-  vehicle: Vehicle;
-  onClick?: () => void;
-}) {
+export function VehicleArtCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () => void }) {
   return (
     <button className="vehicle-art-card glass" onClick={onClick}>
       <VehicleArt vehicle={vehicle} size={30} />
